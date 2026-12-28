@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Carte interactive · Aïn Sebaâ (Localisation manuelle locale)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <style>
+    :root {
+      --ink: #172e31;
+      --sub: #546e73;
+      --line: #d8e2de;
+      --bg: #f4f6f2;
+      --nav: #102f32;
+      --teal: #126556;
+      --teal-dark: #0b4a3f;
+      --rust: #b55129;
+      --sand: #fff4df;
+      --warn: #8a4a16;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 14px/1.5 "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--nav);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font: 600 18px/1.2 Georgia, serif;
+    }
+    header small {
+      display: block;
+      color: #b7d1cd;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .badge {
+      background: #1e524a;
+      color: #e4f4f0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      flex: 1;
+      min-height: calc(100vh - 66px);
+    }
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--line);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px;
+      background: #fff;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--nav);
+      letter-spacing: -0.2px;
+    }
+    .notice {
+      background: var(--sand);
+      color: var(--warn);
+      border-radius: 9px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #c5d4ce;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #fafcfb;
+    }
+    input:focus {
+      outline: 2px solid #dc9a4a;
+      border-color: var(--teal);
+    }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #c5d4ce;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #eff7f4; border-color: var(--teal); }
+    button.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--teal-dark); }
+    button.active {
+      background: var(--rust);
+      border-color: var(--rust);
+      color: #fff;
+    }
+    button.danger { color: #9b3123; }
+    button.danger:hover { background: #fdece9; border-color: #c86455; }
+    .checkline {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 9px;
+      font-size: 12.5px;
+      color: var(--sub);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .muted { color: var(--sub); font-size: 12px; }
+    #map-wrap { position: relative; min-height: 460px; }
+    #map { width: 100%; height: 100%; min-height: 460px; }
+    .map-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      background: rgba(16, 47, 50, 0.92);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      pointer-events: none;
+      display: none;
+    }
+    .map-hint.show { display: block; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      #map-wrap, #map { min-height: 58vh; }
+      .sidebar { order: 2; border-right: 0; border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Aïn Sebaâ · Carte de repérage</h1>
+      <small>Aucune coordonnée du bien n'est enregistrée dans le code source GitHub</small>
+    </div>
+    <span class="badge">Confidentialité · 100 % local navigateur</span>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="notice">
+        <strong>Confidentialité :</strong> ce fichier public ne contient que 3 repères publics du quartier. La position que vous ajoutez manuellement reste uniquement sur <strong>votre appareil</strong> et n'est jamais envoyée vers GitHub.
+      </div>
+
+      <div class="card">
+        <h2>1. Placer le bien manuellement</h2>
+        <label for="quickCoords">Coller des coordonnées (ex. depuis Google Maps)</label>
+        <input id="quickCoords" type="text" placeholder="Ex : 33.60750, -7.53210">
+
+        <div class="row2">
+          <div>
+            <label for="latInput">Latitude</label>
+            <input id="latInput" type="number" step="any" placeholder="33.60...">
+          </div>
+          <div>
+            <label for="lngInput">Longitude</label>
+            <input id="lngInput" type="number" step="any" placeholder="-7.53...">
+          </div>
+        </div>
+
+        <div style="margin-top:8px;">
+          <label for="labelInput">Libellé local (facultatif)</label>
+          <input id="labelInput" type="text" maxlength="60" value="Bien étudié (repère local)">
+        </div>
+
+        <div class="btns">
+          <button id="btnApply" class="primary" type="button">Placer / Centrer</button>
+          <button id="btnClickMode" type="button">Cliquer sur la carte</button>
+          <button id="btnClear" class="danger" type="button">Effacer</button>
+        </div>
+
+        <label class="checkline">
+          <input id="chkLocalSave" type="checkbox">
+          Mémoriser uniquement sur ce navigateur (localStorage)
+        </label>
+        <p id="statusMsg" class="muted" style="margin:8px 0 0;">Aucun point privé placé.</p>
+      </div>
+
+      <div class="card">
+        <h2>2. Distances aux repères publics</h2>
+        <p class="muted" style="margin:0 0 8px;">Distances à vol d'oiseau calculées localement dès qu'un point est posé.</p>
+        <div id="landmarksList"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Outil règle (voie / façade)</h2>
+        <p class="muted" style="margin:0 0 8px;">Mesurez une largeur de rue ou une façade indicative sur la vue Satellite (ne remplace pas un levé IGT).</p>
+        <div class="btns" style="margin-top:0;">
+          <button id="btnMeasure" type="button">Mesurer 2 points</button>
+          <button id="btnClearMeasure" type="button">Effacer mesure</button>
+        </div>
+        <p id="measureOut" class="muted" style="margin:8px 0 0;">Aucune mesure active.</p>
+      </div>
+    </aside>
+
+    <section id="map-wrap">
+      <div id="map" aria-label="Carte interactive d'Aïn Sebaâ"></div>
+      <div id="mapHint" class="map-hint"></div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    'use strict';
+
+    // UNIQUEMENT des repères publics du quartier (aucune donnée privée dans le code)
+    const PUBLIC_LANDMARKS = [
+      { name: "Gare d'Aïn Sebaâ", lat: 33.60857, lng: -7.52415 },
+      { name: "Parc zoologique", lat: 33.60538, lng: -7.53139 },
+      { name: "Parc du Marché Vert", lat: 33.60601, lng: -7.53886 }
+    ];
+
+    const STORAGE_KEY = 'ain_sebaa_local_pin_v1';
+
+    // Fonds de carte (Plan OSM + Satellite Esri)
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    });
+    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Imagery &copy; Esri'
+    });
+
+    const map = L.map('map', {
+      center: [33.6068, -7.5315],
+      zoom: 14,
+      layers: [osmLayer]
+    });
+
+    L.control.layers({ 'Plan (OpenStreetMap)': osmLayer, 'Satellite (Esri)': satLayer }).addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
+
+    // Affichage des 3 repères publics
+    PUBLIC_LANDMARKS.forEach(lm => {
+      L.circleMarker([lm.lat, lm.lng], {
+        radius: 7,
+        weight: 2.5,
+        color: '#ffffff',
+        fillColor: '#126556',
+        fillOpacity: 1
+      }).addTo(map).bindTooltip(lm.name, { direction: 'top', offset: [0, -6] });
+    });
+
+    // État local (strictement côté client)
+    let propertyMarker = null;
+    let distanceLines = L.layerGroup().addTo(map);
+    let clickPlaceMode = false;
+
+    // État outil mesure
+    let measureMode = false;
+    let measurePoints = [];
+    let measureLayer = L.layerGroup().addTo(map);
+
+    const el = id => document.getElementById(id);
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function formatDist(meters) {
+      if (meters < 1000) return Math.round(meters) + ' m';
+      return (meters / 1000).toFixed(2).replace('.', ',') + ' km';
+    }
+
+    function setHint(text) {
+      const h = el('mapHint');
+      if (!text) {
+        h.classList.remove('show');
+        h.textContent = '';
+      } else {
+        h.textContent = text;
+        h.classList.add('show');
+      }
+    }
+
+    function renderLandmarks(pos) {
+      const container = el('landmarksList');
+      container.innerHTML = '';
+      PUBLIC_LANDMARKS.forEach(lm => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        const left = document.createElement('span');
+        left.textContent = lm.name;
+        const right = document.createElement('strong');
+        right.textContent = pos ? formatDist(haversineMeters(pos.lat, pos.lng, lm.lat, lm.lng)) : '—';
+        div.append(left, right);
+        container.appendChild(div);
+      });
+    }
+
+    function saveIfChecked(lat, lng) {
+      if (el('chkLocalSave').checked) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lat, lng, label: el('labelInput').value.trim() || 'Bien étudié (repère local)'
+        }));
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+
+    function setPropertyLocation(lat, lng, pan = true) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        el('statusMsg').textContent = 'Coordonnées invalides.';
+        return;
+      }
+      const label = el('labelInput').value.trim() || 'Bien étudié (repère local)';
+      el('latInput').value = lat.toFixed(6);
+      el('lngInput').value = lng.toFixed(6);
+      el('quickCoords').value = lat.toFixed(6) + ', ' + lng.toFixed(6);
+
+      if (!propertyMarker) {
+        propertyMarker = L.marker([lat, lng], { draggable: true }).addTo(map);
+        propertyMarker.on('dragend', () => {
+          const p = propertyMarker.getLatLng();
+          setPropertyLocation(p.lat, p.lng, false);
+        });
+      } else {
+        propertyMarker.setLatLng([lat, lng]);
+      }
+
+      propertyMarker.unbindTooltip();
+      propertyMarker.bindTooltip(label + ' (glisser pour ajuster)', { permanent: true, direction: 'top', offset: [0, -10] });
+
+      distanceLines.clearLayers();
+      PUBLIC_LANDMARKS.forEach(lm => {
+        L.polyline([[lat, lng], [lm.lat, lm.lng]], {
+          color: '#397367',
+          weight: 1.5,
+          dashArray: '5 6',
+          interactive: false
+        }).addTo(distanceLines);
+      });
+
+      renderLandmarks({ lat, lng });
+      saveIfChecked(lat, lng);
+      el('statusMsg').textContent = 'Point placé localement (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ').';
+      if (pan) map.setView([lat, lng], Math.max(map.getZoom(), 17));
+    }
+
+    function clearPropertyLocation() {
+      if (propertyMarker) {
+        map.removeLayer(propertyMarker);
+        propertyMarker = null;
+      }
+      distanceLines.clearLayers();
+      localStorage.removeItem(STORAGE_KEY);
+      el('latInput').value = '';
+      el('lngInput').value = '';
+      el('quickCoords').value = '';
+      el('statusMsg').textContent = 'Point effacé. Aucune position mémorisée.';
+      renderLandmarks(null);
+    }
+
+    function parseQuickInput(str) {
+      const matches = String(str || '').match(/-?\d+(?:[.,]\d+)?/g);
+      if (!matches || matches.length < 2) return null;
+      const lat = parseFloat(matches[0].replace(',', '.'));
+      const lng = parseFloat(matches[1].replace(',', '.'));
+      return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+    }
+
+    // Boutons
+    el('btnApply').addEventListener('click', () => {
+      const quick = parseQuickInput(el('quickCoords').value);
+      const lat = parseFloat(el('latInput').value);
+      const lng = parseFloat(el('lngInput').value);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        setPropertyLocation(lat, lng, true);
+      } else if (quick) {
+        setPropertyLocation(quick.lat, quick.lng, true);
+      } else {
+        el('statusMsg').textContent = 'Saisissez une latitude et une longitude valides (ou cliquez sur la carte).';
+      }
+    });
+
+    el('quickCoords').addEventListener('change', () => {
+      const parsed = parseQuickInput(el('quickCoords').value);
+      if (parsed) {
+        el('latInput').value = parsed.lat.toFixed(6);
+        el('lngInput').value = parsed.lng.toFixed(6);
+      }
+    });
+
+    el('btnClickMode').addEventListener('click', () => {
+      clickPlaceMode = !clickPlaceMode;
+      measureMode = false;
+      el('btnMeasure').classList.remove('active');
+      el('btnClickMode').classList.toggle('active', clickPlaceMode);
+      setHint(clickPlaceMode ? 'Cliquez sur la carte pour placer le bien (mode local)' : '');
+    });
+
+    el('btnClear').addEventListener('click', clearPropertyLocation);
+
+    el('chkLocalSave').addEventListener('change', () => {
+      if (propertyMarker) {
+        const p = propertyMarker.getLatLng();
+        saveIfChecked(p.lat, p.lng);
+      } else if (!el('chkLocalSave').checked) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    });
+
+    el('labelInput').addEventListener('change', () => {
+      if (propertyMarker) {
+        const p = propertyMarker.getLatLng();
+        setPropertyLocation(p.lat, p.lng, false);
+      }
+    });
+
+    // Outil mesure 2 points
+    el('btnMeasure').addEventListener('click', () => {
+      measureMode = !measureMode;
+      clickPlaceMode = false;
+      el('btnClickMode').classList.remove('active');
+      el('btnMeasure').classList.toggle('active', measureMode);
+      if (measureMode) {
+        measurePoints = [];
+        measureLayer.clearLayers();
+        setHint('Mesure active : cliquez le 1er point, puis le 2e point sur la carte');
+      } else {
+        setHint('');
+      }
+    });
+
+    el('btnClearMeasure').addEventListener('click', () => {
+      measureMode = false;
+      measurePoints = [];
+      measureLayer.clearLayers();
+      el('btnMeasure').classList.remove('active');
+      el('measureOut').textContent = 'Aucune mesure active.';
+      setHint('');
+    });
+
+    map.on('click', e => {
+      if (clickPlaceMode) {
+        setPropertyLocation(e.latlng.lat, e.latlng.lng, false);
+        clickPlaceMode = false;
+        el('btnClickMode').classList.remove('active');
+        setHint('');
+        return;
+      }
+      if (measureMode) {
+        measurePoints.push(e.latlng);
+        L.circleMarker(e.latlng, { radius: 5, color: '#b55129', fillColor: '#fff', fillOpacity: 1 }).addTo(measureLayer);
+        if (measurePoints.length === 1) {
+          el('measureOut').textContent = '1er point posé. Cliquez le 2e point...';
+        } else if (measurePoints.length === 2) {
+          const d = haversineMeters(measurePoints[0].lat, measurePoints[0].lng, measurePoints[1].lat, measurePoints[1].lng);
+          L.polyline(measurePoints, { color: '#b55129', weight: 3 }).addTo(measureLayer);
+          el('measureOut').textContent = 'Distance mesurée (indicative) : ' + d.toFixed(1).replace('.', ',') + ' m';
+          measureMode = false;
+          el('btnMeasure').classList.remove('active');
+          setHint('');
+        }
+      }
+    });
+
+    // Initialisation
+    renderLandmarks(null);
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lng)) {
+        el('chkLocalSave').checked = true;
+        if (saved.label) el('labelInput').value = saved.label;
+        setPropertyLocation(saved.lat, saved.lng, true);
+      }
+    } catch (_) {}
+  </script>
+</body>
+</html>
