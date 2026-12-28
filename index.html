@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Carte interactive · Aïn Sebaâ (Localisation manuelle locale)</title>
+  <title>Carte interactive & Simulateur Prix/m² · Aïn Sebaâ</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <style>
     :root {
@@ -19,11 +19,13 @@
       --sand: #fff4df;
       --warn: #8a4a16;
       --card: #ffffff;
+      --good-bg: #e3f2ec;
+      --good-ink: #125643;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font: 14px/1.5 "Segoe UI", Roboto, Arial, sans-serif;
+      font: 14px/1.48 "Segoe UI", Roboto, Arial, sans-serif;
       color: var(--ink);
       background: var(--bg);
       display: flex;
@@ -33,152 +35,151 @@
     header {
       background: var(--nav);
       color: #fff;
-      padding: 14px 20px;
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
-    header h1 {
-      margin: 0;
-      font: 600 18px/1.2 Georgia, serif;
-    }
-    header small {
-      display: block;
-      color: #b7d1cd;
-      font-size: 12px;
-      margin-top: 2px;
-    }
+    header h1 { margin: 0; font: 600 17px/1.2 Georgia, serif; }
+    header small { display: block; color: #b7d1cd; font-size: 11.5px; margin-top: 2px; }
     .badge {
       background: #1e524a;
       color: #e4f4f0;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
     }
     .layout {
       display: grid;
-      grid-template-columns: 350px 1fr;
+      grid-template-columns: 390px 1fr;
       flex: 1;
-      min-height: calc(100vh - 66px);
+      min-height: calc(100vh - 60px);
     }
     .sidebar {
       background: var(--card);
       border-right: 1px solid var(--line);
-      padding: 16px;
+      padding: 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
+      max-height: calc(100vh - 60px);
     }
     .card {
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 13px;
+      border-radius: 11px;
+      padding: 12px;
       background: #fff;
     }
     .card h2 {
       margin: 0 0 8px;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--nav);
-      letter-spacing: -0.2px;
+      letter-spacing: -0.15px;
     }
     .notice {
       background: var(--sand);
       color: var(--warn);
-      border-radius: 9px;
-      padding: 10px 11px;
-      font-size: 12.5px;
-      line-height: 1.45;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.42;
     }
     label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--sub);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
-    input[type="text"], input[type="number"] {
+    input[type="text"], input[type="number"], select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 7px 9px;
       border: 1px solid #c5d4ce;
-      border-radius: 8px;
-      font-size: 13.5px;
+      border-radius: 7px;
+      font-size: 13px;
       color: var(--ink);
       background: #fafcfb;
     }
-    input:focus {
-      outline: 2px solid #dc9a4a;
-      border-color: var(--teal);
-    }
-    .row2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 10px;
-    }
-    button {
+    input:focus, select:focus { outline: 2px solid #dc9a4a; border-color: var(--teal); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    button, .linkbtn {
       cursor: pointer;
       border: 1px solid #c5d4ce;
       background: #fff;
       color: var(--ink);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 12.5px;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       transition: background 0.15s, border-color 0.15s;
     }
-    button:hover { background: #eff7f4; border-color: var(--teal); }
-    button.primary {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: #fff;
-    }
+    button:hover, .linkbtn:hover { background: #eff7f4; border-color: var(--teal); }
+    button.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
     button.primary:hover { background: var(--teal-dark); }
-    button.active {
-      background: var(--rust);
-      border-color: var(--rust);
-      color: #fff;
-    }
+    button.active { background: var(--rust); border-color: var(--rust); color: #fff; }
     button.danger { color: #9b3123; }
     button.danger:hover { background: #fdece9; border-color: #c86455; }
     .checkline {
       display: flex;
       align-items: center;
-      gap: 7px;
-      margin-top: 9px;
-      font-size: 12.5px;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
       color: var(--sub);
       font-weight: 500;
       cursor: pointer;
     }
+    .kpi-box {
+      background: #102f32;
+      color: #fff;
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .kpi-box small { display: block; color: #b7d1cd; font-size: 11px; }
+    .kpi-box strong { font: 600 17px/1.2 Georgia, serif; color: #ffdf9e; }
     .list-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 0;
+      padding: 5px 0;
       border-bottom: 1px solid var(--line);
-      font-size: 13px;
+      font-size: 12.5px;
+      gap: 8px;
     }
     .list-item:last-child { border-bottom: 0; }
-    .muted { color: var(--sub); font-size: 12px; }
-    #map-wrap { position: relative; min-height: 460px; }
-    #map { width: 100%; height: 100%; min-height: 460px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #edf3f1;
+      color: var(--nav);
+    }
+    .pill.good { background: var(--good-bg); color: var(--good-ink); }
+    .muted { color: var(--sub); font-size: 11.5px; }
+    #map-wrap { position: relative; min-height: 500px; }
+    #map { width: 100%; height: 100%; min-height: 500px; }
     .map-hint {
       position: absolute;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 900;
-      background: rgba(16, 47, 50, 0.92);
+      background: rgba(16, 47, 50, 0.94);
       color: #fff;
       padding: 7px 14px;
       border-radius: 999px;
@@ -187,33 +188,32 @@
       display: none;
     }
     .map-hint.show { display: block; }
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
-      #map-wrap, #map { min-height: 58vh; }
-      .sidebar { order: 2; border-right: 0; border-top: 1px solid var(--line); }
+      .sidebar { order: 2; max-height: none; border-right: 0; border-top: 1px solid var(--line); }
+      #map-wrap, #map { min-height: 56vh; }
     }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Aïn Sebaâ · Carte de repérage</h1>
-      <small>Aucune coordonnée du bien n'est enregistrée dans le code source GitHub</small>
+      <h1>Aïn Sebaâ · Carte & Estimation conditionnelle (HT)</h1>
+      <small>Aucune coordonnée privée dans le code GitHub • Outil local sans transmission serveur</small>
     </div>
-    <span class="badge">Confidentialité · 100 % local navigateur</span>
+    <span class="badge">V2.3 · 100 % local navigateur</span>
   </header>
 
   <div class="layout">
     <aside class="sidebar">
       <div class="notice">
-        <strong>Confidentialité :</strong> ce fichier public ne contient que 3 repères publics du quartier. La position que vous ajoutez manuellement reste uniquement sur <strong>votre appareil</strong> et n'est jamais envoyée vers GitHub.
+        <strong>Pourquoi la carte n'affiche pas un prix officiel au clic :</strong> au Maroc, il n'existe pas d'API publique ouverte donnant le prix de vente par rue. La valeur dépend de votre <strong>NRU (PA 2026)</strong>, des commerces RDC et du sous-sol. L'outil ci-dessous calcule une <strong>estimation conditionnelle HT</strong> liée au point que vous posez et vous ouvre directement les portails officiels (DGI–ANCFCC, AUC, Agenz).
       </div>
 
       <div class="card">
         <h2>1. Placer le bien manuellement</h2>
-        <label for="quickCoords">Coller des coordonnées (ex. depuis Google Maps)</label>
+        <label for="quickCoords">Coller des coordonnées Google Maps (lat, lng)</label>
         <input id="quickCoords" type="text" placeholder="Ex : 33.60750, -7.53210">
-
         <div class="row2">
           <div>
             <label for="latInput">Latitude</label>
@@ -224,39 +224,91 @@
             <input id="lngInput" type="number" step="any" placeholder="-7.53...">
           </div>
         </div>
-
-        <div style="margin-top:8px;">
-          <label for="labelInput">Libellé local (facultatif)</label>
-          <input id="labelInput" type="text" maxlength="60" value="Bien étudié (repère local)">
-        </div>
-
         <div class="btns">
           <button id="btnApply" class="primary" type="button">Placer / Centrer</button>
           <button id="btnClickMode" type="button">Cliquer sur la carte</button>
           <button id="btnClear" class="danger" type="button">Effacer</button>
         </div>
-
         <label class="checkline">
           <input id="chkLocalSave" type="checkbox">
           Mémoriser uniquement sur ce navigateur (localStorage)
         </label>
-        <p id="statusMsg" class="muted" style="margin:8px 0 0;">Aucun point privé placé.</p>
+        <p id="statusMsg" class="muted" style="margin:6px 0 0;">Aucun point privé placé.</p>
       </div>
 
       <div class="card">
-        <h2>2. Distances aux repères publics</h2>
-        <p class="muted" style="margin:0 0 8px;">Distances à vol d'oiseau calculées localement dès qu'un point est posé.</p>
-        <div id="landmarksList"></div>
-      </div>
-
-      <div class="card">
-        <h2>3. Outil règle (voie / façade)</h2>
-        <p class="muted" style="margin:0 0 8px;">Mesurez une largeur de rue ou une façade indicative sur la vue Satellite (ne remplace pas un levé IGT).</p>
-        <div class="btns" style="margin-top:0;">
-          <button id="btnMeasure" type="button">Mesurer 2 points</button>
-          <button id="btnClearMeasure" type="button">Effacer mesure</button>
+        <h2>2. Estimation conditionnelle au m² (Base HT)</h2>
+        <div class="row2" style="margin-top:0;">
+          <div>
+            <label for="surfInput">Surface terrain (m²)</label>
+            <input id="surfInput" type="number" min="50" max="50000" step="1" value="400">
+          </div>
+          <div>
+            <label for="surfPreset">Raccourci hypothèse</label>
+            <select id="surfPreset">
+              <option value="400" selected>Hypothèse 400 m²</option>
+              <option value="500">Hypothèse 500 m²</option>
+              <option value="custom">Surface certifiée libre</option>
+            </select>
+          </div>
         </div>
-        <p id="measureOut" class="muted" style="margin:8px 0 0;">Aucune mesure active.</p>
+        <div style="margin-top:8px;">
+          <label for="scenarioSelect">Scénario urbanistique (à confirmer par NRU PA 2026)</label>
+          <select id="scenarioSelect">
+            <option value="A">Cas A · R+5 + commerces RDC + sous-sol normal</option>
+            <option value="B">Cas B · R+5 + commerces RDC + sous-sol nappe/difficile</option>
+            <option value="C">Cas C · R+5 + commerces RDC SANS sous-sol</option>
+            <option value="D">Cas D · R+5 SANS sous-sol, parking mange RDC (corrigé)</option>
+            <option value="E">Cas E · R+5 + commerces MAIS recul 4 m cédé (-16 %)</option>
+            <option value="F">Cas F · R+4 résidentiel seul (B4s, 0 commerce)</option>
+            <option value="MANUAL">Saisie directe MAD/m² (ex. zone villa D1 ou avis expert)</option>
+          </select>
+        </div>
+        <div id="manualPriceWrap" style="margin-top:8px; display:none;">
+          <label for="manualUnitPrice">Prix unitaire saisi (MAD/m²)</label>
+          <input id="manualUnitPrice" type="number" min="1000" max="100000" step="100" value="11000">
+        </div>
+
+        <div class="kpi-box">
+          <div>
+            <small>Budget foncier conditionnel</small>
+            <strong id="kpiTotal">—</strong>
+          </div>
+          <div>
+            <small>Prix unitaire implicite</small>
+            <strong id="kpiUnit">—</strong>
+          </div>
+        </div>
+        <p id="scenarioNote" class="muted" style="margin:7px 0 0;"></p>
+      </div>
+
+      <div class="card">
+        <h2>3. Vérifier les prix & le zonage officiels</h2>
+        <p class="muted" style="margin:0 0 8px;">Consultez les portails marocains de référence pour votre sous-zone exacte :</p>
+        <div class="btns" style="margin-top:0;">
+          <a class="linkbtn" href="https://ancfcc.gov.ma/TestGVV_Principal" target="_blank" rel="noopener noreferrer">Référentiel DGI–ANCFCC ↗</a>
+          <a class="linkbtn" href="https://carto.auc.ma/" target="_blank" rel="noopener noreferrer">Zonage PA AUC ↗</a>
+          <a class="linkbtn" href="https://agenz.ma/fr/carte-des-prix/casablanca" target="_blank" rel="noopener noreferrer">Carte prix Agenz ↗</a>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="list-item"><span>Repère Agenz Appt Aïn Sebaâ (déc. 2026)</span><strong>9 674 MAD/m²</strong></div>
+          <div class="list-item"><span>Repère Agenz Villa Aïn Sebaâ (déc. 2026)</span><strong>10 812 MAD/m²</strong></div>
+          <div class="list-item"><span>Annonce P01 (420 m² R+5, bd Mekouar*)</span><strong>15 000 MAD/m²</strong></div>
+          <div class="list-item"><span>Annonce D01 (588 m² R+4, demandé*)</span><strong>11 395 MAD/m²</strong></div>
+        </div>
+        <p class="muted" style="margin:6px 0 0;">*Prix demandés d'annonces (avant négociation), non assimilables à des ventes actées.</p>
+      </div>
+
+      <div class="card">
+        <h2>4. Comparables locaux & Distances</h2>
+        <div id="landmarksList"></div>
+        <div class="btns" style="margin-top:10px;">
+          <button id="btnAddComp" type="button">+ Poser un comparable local</button>
+          <button id="btnMeasure" type="button">Règle 2 points</button>
+          <button id="btnClearTools" type="button">Effacer outils</button>
+        </div>
+        <p id="toolOut" class="muted" style="margin:7px 0 0;">Ajoutez vos propres ventes/annonces vérifiées (mémorisées en local uniquement).</p>
+        <div id="compsList" style="margin-top:6px;"></div>
       </div>
     </aside>
 
@@ -270,105 +322,190 @@
   <script>
     'use strict';
 
-    // UNIQUEMENT des repères publics du quartier (aucune donnée privée dans le code)
+    // UNIQUEMENT 3 repères publics du quartier (aucune donnée privée dans le code)
     const PUBLIC_LANDMARKS = [
       { name: "Gare d'Aïn Sebaâ", lat: 33.60857, lng: -7.52415 },
       { name: "Parc zoologique", lat: 33.60538, lng: -7.53139 },
       { name: "Parc du Marché Vert", lat: 33.60601, lng: -7.53886 }
     ];
 
-    const STORAGE_KEY = 'ain_sebaa_local_pin_v1';
+    const STORAGE_PIN = 'ain_sebaa_local_pin_v2';
+    const STORAGE_COMPS = 'ain_sebaa_local_comps_v2';
 
-    // Fonds de carte (Plan OSM + Satellite Esri)
+    // Scénarios conditionnels V2.3 (Base HT stricte, Cas D corrigé avec RDC parking non vendable)
+    const SCENARIOS = {
+      A: {
+        label: 'Cas A · R+5 + commerces RDC + sous-sol normal',
+        emprise: 0.85, floors: 5, rdcParking: false, commShare: 0.65, pvLog: 13000, pvCom: 26000, ssCost: 2400,
+        note: 'Base HT stricte (TVA 20 % déduite des recettes, foncier 0 % TVA) • Emprise 85 %, const. 3 800 HT/m², SS 2 400 HT/m², marge 18 %.'
+      },
+      B: {
+        label: 'Cas B · R+5 + commerces RDC + sous-sol nappe/difficile',
+        emprise: 0.85, floors: 5, rdcParking: false, commShare: 0.65, pvLog: 13000, pvCom: 26000, ssCost: 4200,
+        note: 'Sous-sol cuvelé/nappe à 4 200 HT/m² • Impact géotechnique environ -1 630 MAD/m² de terrain.'
+      },
+      C: {
+        label: 'Cas C · R+5 + commerces RDC SANS sous-sol',
+        emprise: 0.85, floors: 5, rdcParking: false, commShare: 0.65, pvLog: 13000, pvCom: 26000, ssCost: 0,
+        note: 'Hypothèse favorable : dispense sous-sol ou parking arrière préservant 100 % des commerces en façade.'
+      },
+      D: {
+        label: 'Cas D · R+5 SANS sous-sol, parking mange RDC (corrigé)',
+        emprise: 0.80, floors: 5, rdcParking: true, commShare: 0.00, pvLog: 13000, pvCom: 0, ssCost: 0,
+        note: 'Cas D corrigé : seuls les 5 étages sont vendables (RDC parking non vendable à 2 200 HT/m², 0 commerce).'
+      },
+      E: {
+        label: 'Cas E · R+5 + commerces MAIS recul 4 m cédé (-16 %)',
+        emprise: 0.714, floors: 5, rdcParking: false, commShare: 0.65, pvLog: 13000, pvCom: 26000, ssCost: 2400,
+        note: 'Si la voie fait finalement < 20 m avec recul de 4 m cédé gratuitement à la voirie (-16 % d’assiette).'
+      },
+      F: {
+        label: 'Cas F · R+4 résidentiel seul (B4s, 0 commerce)',
+        emprise: 0.80, floors: 4, rdcParking: false, commShare: 0.00, pvLog: 12000, pvCom: 0, ssCost: 2400,
+        note: 'Si la NRU limite à R+4 sans commerce (logements 12 000 TTC).'
+      },
+      MANUAL: {
+        label: 'Saisie directe MAD/m² (repère manuel / zone villa D1)',
+        note: 'Multiplication directe surface × prix unitaire saisi (utile pour zone villa D1 ou avis d’expert).'
+      }
+    };
+
+    const el = id => document.getElementById(id);
+    const fmt = n => Number.isFinite(n) ? Math.round(n).toLocaleString('fr-FR') : '—';
+
+    function computeResidual(surf, key) {
+      if (!Number.isFinite(surf) || surf <= 0) return { total: NaN, unit: NaN, note: 'Surface invalide.' };
+      if (key === 'MANUAL') {
+        const u = parseFloat(el('manualUnitPrice').value);
+        return { total: surf * u, unit: u, note: SCENARIOS.MANUAL.note };
+      }
+      const s = SCENARIOS[key];
+      const tva = 0.20, coutHt = 3800, rdcParkHt = 2200, demoHt = 250000;
+      const alea = 0.07, hon = 0.07, taxesPortage = 530000, pub = 0.03, marge = 0.18, acq = 0.075;
+      const rdc = surf * s.emprise;
+      const etages = rdc * s.floors;
+      let logVendable, shops, chantierBase;
+      if (s.rdcParking) {
+        logVendable = etages * 0.82;
+        shops = 0;
+        chantierBase = etages * coutHt + rdc * rdcParkHt + demoHt;
+      } else {
+        const brut = rdc + etages;
+        shops = rdc * s.commShare;
+        logVendable = brut * 0.82 - shops;
+        const ssArea = s.ssCost > 0 ? rdc : 0;
+        chantierBase = brut * coutHt + ssArea * s.ssCost + demoHt;
+      }
+      const caHt = (logVendable * s.pvLog + shops * s.pvCom) / (1 + tva);
+      const chantierHt = chantierBase * (1 + alea);
+      const fixes = chantierHt * hon + taxesPortage;
+      const total = (caHt * (1 - pub - marge) - chantierHt - fixes) / (1 + acq);
+      return { total, unit: total / surf, note: s.note };
+    }
+
+    // Carte Leaflet
     const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap'
+      maxZoom: 19, attribution: '&copy; OpenStreetMap'
     });
     const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      attribution: 'Imagery &copy; Esri'
+      maxZoom: 19, attribution: 'Imagery &copy; Esri'
     });
 
-    const map = L.map('map', {
-      center: [33.6068, -7.5315],
-      zoom: 14,
-      layers: [osmLayer]
-    });
-
+    const map = L.map('map', { center: [33.6068, -7.5315], zoom: 14, layers: [osmLayer] });
     L.control.layers({ 'Plan (OpenStreetMap)': osmLayer, 'Satellite (Esri)': satLayer }).addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
 
-    // Affichage des 3 repères publics
     PUBLIC_LANDMARKS.forEach(lm => {
       L.circleMarker([lm.lat, lm.lng], {
-        radius: 7,
-        weight: 2.5,
-        color: '#ffffff',
-        fillColor: '#126556',
-        fillOpacity: 1
+        radius: 7, weight: 2.5, color: '#fff', fillColor: '#126556', fillOpacity: 1
       }).addTo(map).bindTooltip(lm.name, { direction: 'top', offset: [0, -6] });
     });
 
-    // État local (strictement côté client)
     let propertyMarker = null;
     let distanceLines = L.layerGroup().addTo(map);
-    let clickPlaceMode = false;
-
-    // État outil mesure
-    let measureMode = false;
-    let measurePoints = [];
+    let compLayer = L.layerGroup().addTo(map);
     let measureLayer = L.layerGroup().addTo(map);
-
-    const el = id => document.getElementById(id);
+    let localComps = [];
+    let mode = null; // 'pin' | 'comp' | 'measure'
+    let measurePts = [];
 
     function haversineMeters(lat1, lng1, lat2, lng2) {
-      const R = 6371000;
-      const toRad = d => d * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLng = toRad(lng2 - lng1);
-      const a = Math.sin(dLat / 2) ** 2 +
-                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      const R = 6371000, rad = d => d * Math.PI / 180;
+      const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
       return 2 * R * Math.asin(Math.sqrt(a));
     }
 
-    function formatDist(meters) {
-      if (meters < 1000) return Math.round(meters) + ' m';
-      return (meters / 1000).toFixed(2).replace('.', ',') + ' km';
+    function fmtDist(m) {
+      return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(2).replace('.', ',') + ' km';
     }
 
-    function setHint(text) {
-      const h = el('mapHint');
-      if (!text) {
-        h.classList.remove('show');
-        h.textContent = '';
-      } else {
-        h.textContent = text;
-        h.classList.add('show');
+    function setMode(next) {
+      mode = (mode === next) ? null : next;
+      el('btnClickMode').classList.toggle('active', mode === 'pin');
+      el('btnAddComp').classList.toggle('active', mode === 'comp');
+      el('btnMeasure').classList.toggle('active', mode === 'measure');
+      const hint = el('mapHint');
+      if (!mode) {
+        hint.classList.remove('show');
+        return;
+      }
+      hint.textContent = mode === 'pin'
+        ? 'Cliquez sur la carte pour placer votre bien (100 % local)'
+        : mode === 'comp'
+          ? 'Cliquez sur la carte à l’endroit d’une vente ou annonce comparable'
+          : 'Règle active : cliquez le 1er point puis le 2e point';
+      hint.classList.add('show');
+      if (mode === 'measure') {
+        measurePts = [];
+        measureLayer.clearLayers();
+      }
+    }
+
+    function updateValuationUI() {
+      const surf = parseFloat(el('surfInput').value);
+      const key = el('scenarioSelect').value;
+      el('manualPriceWrap').style.display = key === 'MANUAL' ? 'block' : 'none';
+      const res = computeResidual(surf, key);
+      el('kpiTotal').textContent = Number.isFinite(res.total) ? fmt(res.total) + ' MAD' : '—';
+      el('kpiUnit').textContent = Number.isFinite(res.unit) ? fmt(res.unit) + ' MAD/m²' : '—';
+      el('scenarioNote').textContent = res.note;
+
+      if (propertyMarker) {
+        const p = propertyMarker.getLatLng();
+        const html =
+          '<strong>Bien étudié (repère local)</strong><br>' +
+          'Surface simulée : <b>' + fmt(surf) + ' m²</b><br>' +
+          SCENARIOS[key].label + '<br>' +
+          'Budget conditionnel : <b>' + fmt(res.total) + ' MAD</b> (' + fmt(res.unit) + ' MAD/m²)<br>' +
+          '<small style="color:#546e73">Hypothèse HT conditionnelle — ne vaut pas expertise avant NRU.<br>' +
+          'Coords : ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5) + '</small>';
+        propertyMarker.bindPopup(html).openPopup();
       }
     }
 
     function renderLandmarks(pos) {
-      const container = el('landmarksList');
-      container.innerHTML = '';
+      const box = el('landmarksList');
+      box.innerHTML = '';
       PUBLIC_LANDMARKS.forEach(lm => {
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        const left = document.createElement('span');
-        left.textContent = lm.name;
-        const right = document.createElement('strong');
-        right.textContent = pos ? formatDist(haversineMeters(pos.lat, pos.lng, lm.lat, lm.lng)) : '—';
-        div.append(left, right);
-        container.appendChild(div);
+        const d = document.createElement('div');
+        d.className = 'list-item';
+        const l = document.createElement('span');
+        l.textContent = lm.name;
+        const r = document.createElement('strong');
+        r.textContent = pos ? fmtDist(haversineMeters(pos.lat, pos.lng, lm.lat, lm.lng)) : '—';
+        d.append(l, r);
+        box.appendChild(d);
       });
     }
 
-    function saveIfChecked(lat, lng) {
+    function savePin(lat, lng) {
       if (el('chkLocalSave').checked) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          lat, lng, label: el('labelInput').value.trim() || 'Bien étudié (repère local)'
+        localStorage.setItem(STORAGE_PIN, JSON.stringify({
+          lat, lng, surf: parseFloat(el('surfInput').value), scenario: el('scenarioSelect').value
         }));
       } else {
-        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_PIN);
       }
     }
 
@@ -377,7 +514,6 @@
         el('statusMsg').textContent = 'Coordonnées invalides.';
         return;
       }
-      const label = el('labelInput').value.trim() || 'Bien étudié (repère local)';
       el('latInput').value = lat.toFixed(6);
       el('lngInput').value = lng.toFixed(6);
       el('quickCoords').value = lat.toFixed(6) + ', ' + lng.toFixed(6);
@@ -392,151 +528,164 @@
         propertyMarker.setLatLng([lat, lng]);
       }
 
-      propertyMarker.unbindTooltip();
-      propertyMarker.bindTooltip(label + ' (glisser pour ajuster)', { permanent: true, direction: 'top', offset: [0, -10] });
-
       distanceLines.clearLayers();
       PUBLIC_LANDMARKS.forEach(lm => {
         L.polyline([[lat, lng], [lm.lat, lm.lng]], {
-          color: '#397367',
-          weight: 1.5,
-          dashArray: '5 6',
-          interactive: false
+          color: '#397367', weight: 1.5, dashArray: '5 6', interactive: false
         }).addTo(distanceLines);
       });
 
       renderLandmarks({ lat, lng });
-      saveIfChecked(lat, lng);
+      updateValuationUI();
+      savePin(lat, lng);
       el('statusMsg').textContent = 'Point placé localement (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ').';
-      if (pan) map.setView([lat, lng], Math.max(map.getZoom(), 17));
+      if (pan) map.setView([lat, lng], Math.max(map.getZoom(), 16));
     }
 
-    function clearPropertyLocation() {
-      if (propertyMarker) {
-        map.removeLayer(propertyMarker);
-        propertyMarker = null;
+    function renderComps() {
+      compLayer.clearLayers();
+      const list = el('compsList');
+      list.innerHTML = '';
+      localComps.forEach((c, idx) => {
+        const unit = c.price / c.surf;
+        L.circleMarker([c.lat, c.lng], {
+          radius: 7, weight: 2, color: '#fff', fillColor: '#b55129', fillOpacity: 0.95
+        }).addTo(compLayer).bindPopup(
+          '<strong>' + c.label + '</strong><br>' +
+          fmt(c.surf) + ' m² · ' + fmt(c.price) + ' MAD<br>' +
+          '<b>' + fmt(unit) + ' MAD/m²</b>'
+        );
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        const left = document.createElement('span');
+        left.innerHTML = '<b>' + c.label + '</b> (' + fmt(c.surf) + ' m²)';
+        const right = document.createElement('span');
+        right.innerHTML = '<span class="pill good">' + fmt(unit) + ' MAD/m²</span>';
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '×';
+        del.style.padding = '2px 7px';
+        del.onclick = () => {
+          localComps.splice(idx, 1);
+          localStorage.setItem(STORAGE_COMPS, JSON.stringify(localComps));
+          renderComps();
+        };
+        right.append(' ', del);
+        item.append(left, right);
+        list.appendChild(item);
+      });
+      if (localComps.length >= 2) {
+        const units = localComps.map(c => c.price / c.surf).sort((a, b) => a - b);
+        const mid = Math.floor(units.length / 2);
+        const med = units.length % 2 ? units[mid] : (units[mid - 1] + units[mid]) / 2;
+        el('toolOut').textContent = localComps.length + ' comparables locaux · Médiane : ' + fmt(med) + ' MAD/m².';
       }
-      distanceLines.clearLayers();
-      localStorage.removeItem(STORAGE_KEY);
-      el('latInput').value = '';
-      el('lngInput').value = '';
-      el('quickCoords').value = '';
-      el('statusMsg').textContent = 'Point effacé. Aucune position mémorisée.';
-      renderLandmarks(null);
     }
 
-    function parseQuickInput(str) {
-      const matches = String(str || '').match(/-?\d+(?:[.,]\d+)?/g);
-      if (!matches || matches.length < 2) return null;
-      const lat = parseFloat(matches[0].replace(',', '.'));
-      const lng = parseFloat(matches[1].replace(',', '.'));
+    function parseQuick(str) {
+      const m = String(str || '').match(/-?\d+(?:[.,]\d+)?/g);
+      if (!m || m.length < 2) return null;
+      const lat = parseFloat(m[0].replace(',', '.')), lng = parseFloat(m[1].replace(',', '.'));
       return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
     }
 
-    // Boutons
-    el('btnApply').addEventListener('click', () => {
-      const quick = parseQuickInput(el('quickCoords').value);
-      const lat = parseFloat(el('latInput').value);
-      const lng = parseFloat(el('lngInput').value);
-      if (Number.isFinite(lat) && Number.isFinite(lng)) {
-        setPropertyLocation(lat, lng, true);
-      } else if (quick) {
-        setPropertyLocation(quick.lat, quick.lng, true);
-      } else {
-        el('statusMsg').textContent = 'Saisissez une latitude et une longitude valides (ou cliquez sur la carte).';
-      }
-    });
+    el('btnApply').onclick = () => {
+      const lat = parseFloat(el('latInput').value), lng = parseFloat(el('lngInput').value);
+      const q = parseQuick(el('quickCoords').value);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) setPropertyLocation(lat, lng, true);
+      else if (q) setPropertyLocation(q.lat, q.lng, true);
+      else el('statusMsg').textContent = 'Saisissez des coordonnées valides ou cliquez sur la carte.';
+    };
+    el('quickCoords').onchange = () => {
+      const q = parseQuick(el('quickCoords').value);
+      if (q) { el('latInput').value = q.lat.toFixed(6); el('lngInput').value = q.lng.toFixed(6); }
+    };
+    el('btnClickMode').onclick = () => setMode('pin');
+    el('btnAddComp').onclick = () => setMode('comp');
+    el('btnMeasure').onclick = () => setMode('measure');
 
-    el('quickCoords').addEventListener('change', () => {
-      const parsed = parseQuickInput(el('quickCoords').value);
-      if (parsed) {
-        el('latInput').value = parsed.lat.toFixed(6);
-        el('lngInput').value = parsed.lng.toFixed(6);
-      }
-    });
+    el('btnClear').onclick = () => {
+      if (propertyMarker) { map.removeLayer(propertyMarker); propertyMarker = null; }
+      distanceLines.clearLayers();
+      localStorage.removeItem(STORAGE_PIN);
+      el('latInput').value = ''; el('lngInput').value = ''; el('quickCoords').value = '';
+      el('statusMsg').textContent = 'Point effacé.';
+      renderLandmarks(null);
+    };
 
-    el('btnClickMode').addEventListener('click', () => {
-      clickPlaceMode = !clickPlaceMode;
-      measureMode = false;
-      el('btnMeasure').classList.remove('active');
-      el('btnClickMode').classList.toggle('active', clickPlaceMode);
-      setHint(clickPlaceMode ? 'Cliquez sur la carte pour placer le bien (mode local)' : '');
-    });
-
-    el('btnClear').addEventListener('click', clearPropertyLocation);
-
-    el('chkLocalSave').addEventListener('change', () => {
-      if (propertyMarker) {
-        const p = propertyMarker.getLatLng();
-        saveIfChecked(p.lat, p.lng);
-      } else if (!el('chkLocalSave').checked) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    });
-
-    el('labelInput').addEventListener('change', () => {
-      if (propertyMarker) {
-        const p = propertyMarker.getLatLng();
-        setPropertyLocation(p.lat, p.lng, false);
-      }
-    });
-
-    // Outil mesure 2 points
-    el('btnMeasure').addEventListener('click', () => {
-      measureMode = !measureMode;
-      clickPlaceMode = false;
-      el('btnClickMode').classList.remove('active');
-      el('btnMeasure').classList.toggle('active', measureMode);
-      if (measureMode) {
-        measurePoints = [];
-        measureLayer.clearLayers();
-        setHint('Mesure active : cliquez le 1er point, puis le 2e point sur la carte');
-      } else {
-        setHint('');
-      }
-    });
-
-    el('btnClearMeasure').addEventListener('click', () => {
-      measureMode = false;
-      measurePoints = [];
+    el('btnClearTools').onclick = () => {
+      setMode(null);
+      measurePts = [];
       measureLayer.clearLayers();
-      el('btnMeasure').classList.remove('active');
-      el('measureOut').textContent = 'Aucune mesure active.';
-      setHint('');
-    });
+      el('toolOut').textContent = 'Mesure effacée.';
+    };
+
+    el('surfPreset').onchange = () => {
+      const v = el('surfPreset').value;
+      if (v !== 'custom') el('surfInput').value = v;
+      updateValuationUI();
+      if (propertyMarker) { const p = propertyMarker.getLatLng(); savePin(p.lat, p.lng); }
+    };
+    el('surfInput').oninput = () => {
+      const v = el('surfInput').value;
+      el('surfPreset').value = (v === '400' || v === '500') ? v : 'custom';
+      updateValuationUI();
+    };
+    el('scenarioSelect').onchange = () => {
+      updateValuationUI();
+      if (propertyMarker) { const p = propertyMarker.getLatLng(); savePin(p.lat, p.lng); }
+    };
+    el('manualUnitPrice').oninput = updateValuationUI;
+    el('chkLocalSave').onchange = () => {
+      if (propertyMarker) { const p = propertyMarker.getLatLng(); savePin(p.lat, p.lng); }
+      else if (!el('chkLocalSave').checked) localStorage.removeItem(STORAGE_PIN);
+    };
 
     map.on('click', e => {
-      if (clickPlaceMode) {
+      if (mode === 'pin') {
         setPropertyLocation(e.latlng.lat, e.latlng.lng, false);
-        clickPlaceMode = false;
-        el('btnClickMode').classList.remove('active');
-        setHint('');
+        setMode(null);
         return;
       }
-      if (measureMode) {
-        measurePoints.push(e.latlng);
+      if (mode === 'comp') {
+        const label = prompt('Nom du comparable (ex. Vente notaire rue X ou Annonce R+5) :', 'Comparable ' + (localComps.length + 1));
+        if (!label) { setMode(null); return; }
+        const surf = parseFloat((prompt('Surface du terrain (m²) :', '420') || '').replace(',', '.'));
+        const price = parseFloat((prompt('Prix global en MAD (ex. 5500000) :', '5500000') || '').replace(/\s+/g, '').replace(',', '.'));
+        if (Number.isFinite(surf) && surf > 0 && Number.isFinite(price) && price > 0) {
+          localComps.push({ label: label.trim().slice(0, 60), surf, price, lat: e.latlng.lat, lng: e.latlng.lng });
+          localStorage.setItem(STORAGE_COMPS, JSON.stringify(localComps));
+          renderComps();
+        }
+        setMode(null);
+        return;
+      }
+      if (mode === 'measure') {
+        measurePts.push(e.latlng);
         L.circleMarker(e.latlng, { radius: 5, color: '#b55129', fillColor: '#fff', fillOpacity: 1 }).addTo(measureLayer);
-        if (measurePoints.length === 1) {
-          el('measureOut').textContent = '1er point posé. Cliquez le 2e point...';
-        } else if (measurePoints.length === 2) {
-          const d = haversineMeters(measurePoints[0].lat, measurePoints[0].lng, measurePoints[1].lat, measurePoints[1].lng);
-          L.polyline(measurePoints, { color: '#b55129', weight: 3 }).addTo(measureLayer);
-          el('measureOut').textContent = 'Distance mesurée (indicative) : ' + d.toFixed(1).replace('.', ',') + ' m';
-          measureMode = false;
-          el('btnMeasure').classList.remove('active');
-          setHint('');
+        if (measurePts.length === 1) {
+          el('toolOut').textContent = '1er point posé. Cliquez le 2e point...';
+        } else if (measurePts.length === 2) {
+          const d = haversineMeters(measurePts[0].lat, measurePts[0].lng, measurePts[1].lat, measurePts[1].lng);
+          L.polyline(measurePts, { color: '#b55129', weight: 3 }).addTo(measureLayer);
+          el('toolOut').textContent = 'Distance mesurée (indicative) : ' + d.toFixed(1).replace('.', ',') + ' m';
+          setMode(null);
         }
       }
     });
 
-    // Initialisation
+    // Init
     renderLandmarks(null);
+    updateValuationUI();
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lng)) {
+      const savedComps = JSON.parse(localStorage.getItem(STORAGE_COMPS) || '[]');
+      if (Array.isArray(savedComps)) { localComps = savedComps; renderComps(); }
+      const savedPin = JSON.parse(localStorage.getItem(STORAGE_PIN) || 'null');
+      if (savedPin && Number.isFinite(savedPin.lat) && Number.isFinite(savedPin.lng)) {
         el('chkLocalSave').checked = true;
-        if (saved.label) el('labelInput').value = saved.label;
-        setPropertyLocation(saved.lat, saved.lng, true);
+        if (savedPin.surf) el('surfInput').value = savedPin.surf;
+        if (savedPin.scenario && SCENARIOS[savedPin.scenario]) el('scenarioSelect').value = savedPin.scenario;
+        setPropertyLocation(savedPin.lat, savedPin.lng, true);
       }
     } catch (_) {}
   </script>
