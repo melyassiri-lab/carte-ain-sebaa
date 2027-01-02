@@ -328,6 +328,15 @@
       { name: "Parc zoologique", lat: 33.60538, lng: -7.53139 },
       { name: "Parc du Marché Vert", lat: 33.60601, lng: -7.53886 }
     ];
+    // Annonces et ventes partagées (visibles par toute la famille)
+    const SHARED_COMPS = [
+      { type: "Annonce", label: "Annonce P01 · Bd Mekouar (R+5)", surf: 420, price: 6300000, lat: 33.6080, lng: -7.5350, date: "Déc. 2026", source: "Annonce publiée (prix demandé)" },
+      { type: "Annonce", label: "Annonce D01 · Aïn Sebaâ (R+4)", surf: 588, price: 6700000, lat: 33.6120, lng: -7.5390, date: "Déc. 2026", source: "Agenz.ma (prix demandé)" },
+      { type: "Annonce", label: "Terrain Résidentiel / Immeuble", surf: 375, price: 4500000, lat: 33.6110, lng: -7.5370, date: "Déc. 2026", source: "Mubawab.ma (prix demandé)" },
+      { type: "Annonce", label: "Zone Industrielle R+5 (repère bas)", surf: 598, price: 3900000, lat: 33.6015, lng: -7.5470, date: "Déc. 2026", source: "Avito.ma (industriel)" }
+      // Modèle pour ajouter une vraie vente actée (retire les // au début de la ligne) :
+      // ,{ type: "Vente", label: "Vente notaire · Rue X", surf: 400, price: 4600000, lat: 33.6095, lng: -7.5370, date: "Janv. 2027", source: "Acte notarié" }
+    ];
 
     const STORAGE_PIN = 'ain_sebaa_local_pin_v2';
     const STORAGE_COMPS = 'ain_sebaa_local_comps_v2';
@@ -420,6 +429,19 @@
       L.circleMarker([lm.lat, lm.lng], {
         radius: 7, weight: 2.5, color: '#fff', fillColor: '#126556', fillOpacity: 1
       }).addTo(map).bindTooltip(lm.name, { direction: 'top', offset: [0, -6] });
+    });
+    // Affichage des annonces (orange) et ventes actées (vert)
+    SHARED_COMPS.forEach(c => {
+      const unit = c.price / c.surf;
+      const color = c.type === "Vente" ? "#15803d" : "#ea580c";
+      L.circleMarker([c.lat, c.lng], {
+        radius: 8, weight: 2, color: '#fff', fillColor: color, fillOpacity: 0.95
+      }).addTo(map).bindPopup(
+        `<strong>${c.type} · ${c.label}</strong><br>` +
+        `${fmt(c.surf)} m² · ${fmt(c.price)} MAD<br>` +
+        `<b>${fmt(unit)} MAD/m²</b><br>` +
+        `<small style="color:#546e73">${c.source} (${c.date})</small>`
+      );
     });
 
     let propertyMarker = null;
