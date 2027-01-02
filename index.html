@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
+  
   <title>Carte interactive & Simulateur Prix/m² · Aïn Sebaâ</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <style>
@@ -404,17 +404,16 @@
     }
 
         // Carte Leaflet
-    const osmLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 20,
-      subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+        const osmLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri'
     });
-    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19, attribution: 'Imagery &copy; Esri'
     });
 
     const map = L.map('map', { center: [33.6068, -7.5315], zoom: 14, layers: [osmLayer] });
-    L.control.layers({ 'Plan (CARTO)': osmLayer, 'Satellite (Esri)': satLayer }).addTo(map);
+    L.control.layers({ 'Plan (Esri)': osmLayer, 'Satellite (Esri)': satLayer }).addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
     
     PUBLIC_LANDMARKS.forEach(lm => {
