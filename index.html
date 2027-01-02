@@ -403,22 +403,20 @@
       return { total, unit: total / surf, note: s.note };
     }
 
-    // Carte Leaflet
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  maxZoom: 20,
-  subdomains: 'abcd',
-  attribution: '&copy; OpenStreetMap &copy; CARTO'
-}).addTo(map);
-
+        // Carte Leaflet
+    const osmLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 20,
+      subdomains: 'abcd',
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
     });
     const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19, attribution: 'Imagery &copy; Esri'
     });
 
     const map = L.map('map', { center: [33.6068, -7.5315], zoom: 14, layers: [osmLayer] });
-    L.control.layers({ 'Plan (OpenStreetMap)': osmLayer, 'Satellite (Esri)': satLayer }).addTo(map);
+    L.control.layers({ 'Plan (CARTO)': osmLayer, 'Satellite (Esri)': satLayer }).addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
-
+    
     PUBLIC_LANDMARKS.forEach(lm => {
       L.circleMarker([lm.lat, lm.lng], {
         radius: 7, weight: 2.5, color: '#fff', fillColor: '#126556', fillOpacity: 1
