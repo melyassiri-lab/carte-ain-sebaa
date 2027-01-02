@@ -260,7 +260,7 @@
             <option value="C">Cas C · R+5 + commerces RDC SANS sous-sol</option>
             <option value="D">Cas D · R+5 SANS sous-sol, parking mange RDC (corrigé)</option>
             <option value="E">Cas E · R+5 + commerces MAIS recul 4 m cédé (-16 %)</option>
-            <option value="F">Cas F · R+4 résidentiel seul (B4s, 0 commerce)</option>
+            <option value="F" selected>Cas F · R+4 résidentiel seul (B4s, 0 commerce)</option>
             <option value="MANUAL">Saisie directe MAD/m² (ex. zone villa D1 ou avis expert)</option>
           </select>
         </div>
@@ -326,16 +326,65 @@
     const PUBLIC_LANDMARKS = [
       { name: "Parc du Marché Vert", lat: 33.60601, lng: -7.53886 }
     ];
-    // Annonces et ventes partagées (visibles par toute la famille)
+    // Annonces vérifiées B4 / B4s / R+4 (coordonnées approximatives de secteur)
     const SHARED_COMPS = [
-      { type: "Annonce", label: "Annonce P01 · Bd Mekouar (R+5)", surf: 420, price: 6300000, lat: 33.6080, lng: -7.5350, date: "Déc. 2026", source: "Annonce publiée (prix demandé)" },
-      { type: "Annonce", label: "Annonce D01 · Aïn Sebaâ (R+4)", surf: 588, price: 6700000, lat: 33.6120, lng: -7.5390, date: "Déc. 2026", source: "Agenz.ma (prix demandé)" },
-      { type: "Annonce", label: "Terrain Résidentiel / Immeuble", surf: 375, price: 4500000, lat: 33.6110, lng: -7.5370, date: "Déc. 2026", source: "Mubawab.ma (prix demandé)" },
-      { type: "Annonce", label: "Zone Industrielle R+5 (repère bas)", surf: 598, price: 3900000, lat: 33.6015, lng: -7.5470, date: "Déc. 2026", source: "Avito.ma (industriel)" }
-      // Modèle pour ajouter une vraie vente actée (retire les // au début de la ligne) :
-      // ,{ type: "Vente", label: "Vente notaire · Rue X", surf: 400, price: 4600000, lat: 33.6095, lng: -7.5370, date: "Janv. 2027", source: "Acte notarié" }
+      {
+        type: "Annonce",
+        label: "Terrain Zone Immeuble R+4",
+        surf: 375,
+        price: 4875000,
+        lat: 33.6095,
+        lng: -7.5345,
+        date: "Janv. 2027",
+        source: "Avito.ma (13 000 DH/m² demandé)",
+        url: "https://www.avito.ma/fr/casablanca/ain_sebaa/terrains_et_fermes-%C3%A0_vendre"
+      },
+      {
+        type: "Annonce",
+        label: "Terrain 588 m² · Zone Immeuble R+4",
+        surf: 588,
+        price: 6700000,
+        lat: 33.6122,
+        lng: -7.5392,
+        date: "Janv. 2027",
+        source: "Agenz.ma (11 395 DH/m² demandé)",
+        url: "https://agenz.ma/fr/annonces/immo-casablanca/vente-terrains/ain-sebaa/630010"
+      },
+      {
+        type: "Annonce",
+        label: "Villa ancienne à démolir pour R+4",
+        surf: 310,
+        price: 3100000,
+        lat: 33.6082,
+        lng: -7.5378,
+        date: "Janv. 2027",
+        source: "Avito.ma (10 000 DH/m² demandé)",
+        url: "https://www.avito.ma/fr/casablanca/ain_sebaa/terrains_et_fermes-%C3%A0_vendre"
+      },
+      {
+        type: "Annonce",
+        label: "Terrain Zone B4 (Benmoussa Immo)",
+        surf: 459,
+        price: 3900000,
+        lat: 33.6105,
+        lng: -7.5410,
+        date: "Janv. 2027",
+        source: "Avito.ma (~8 500 DH/m² demandé)",
+        url: "https://www.avito.ma/fr/casablanca/ain_sebaa/terrains_et_fermes-%C3%A0_vendre"
+      },
+      {
+        type: "Industriel",
+        label: "Repère Zone Industrielle (hors B4s)",
+        surf: 560,
+        price: 3360000,
+        lat: 33.6015,
+        lng: -7.5470,
+        date: "Janv. 2027",
+        source: "Mubawab.ma (6 000 DH/m² · Industriel)",
+        url: "https://www.mubawab.ma/fr/sd/casablanca/a%C3%AFn-seba%C3%A2/terrains-a-vendre"
+      }
     ];
-
+  
     const STORAGE_PIN = 'ain_sebaa_local_pin_v2';
     const STORAGE_COMPS = 'ain_sebaa_local_comps_v2';
 
